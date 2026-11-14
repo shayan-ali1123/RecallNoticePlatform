@@ -1,0 +1,37 @@
+﻿@model RecallNoticePlatform.Models.Notice
+@{
+    ViewData["Title"] = "Notice details";
+}
+
+<a asp-action="Index">&larr; Back to search</a>
+
+<h1>@(Model.TradeName ?? Model.ProductCodeName)</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Recall number</dt>
+    <dd class="col-sm-9">@Model.RecallNumber</dd>
+
+    <dt class="col-sm-3">Firm</dt>
+    <dd class="col-sm-9">@Model.FirmName</dd>
+
+    <dt class="col-sm-3">Product type</dt>
+    <dd class="col-sm-9">@Model.ProductCodeName (@Model.ProductCode)</dd>
+
+    <dt class="col-sm-3">Recall class</dt>
+    <dd class="col-sm-9">@Model.RecallClass</dd>
+
+    <dt class="col-sm-3">Classified</dt>
+    <dd class="col-sm-9">@Model.ClassificationDate?.ToString("dd MMM yyyy")</dd>
+
+    <dt class="col-sm-3">Posted</dt>
+    <dd class="col-sm-9">@Model.PostedDate?.ToString("dd MMM yyyy")</dd>
+
+    <dt class="col-sm-3">Status</dt>
+    <dd class="col-sm-9">@(Model.TerminationDate == null ? "Open" : "Closed on " + Model.TerminationDate.Value.ToString("dd MMM yyyy"))</dd>
+
+    <dt class="col-sm-3">Description</dt>
+    <dd class="col-sm-9">@Model.ProductDescription</dd>
+
+    <dt class="col-sm-3">Reason for recall</dt>
+    <dd class="col-sm-9">@Model.RecallReason</dd>
+</dl>
