@@ -49,6 +49,8 @@ app.MapRazorPages()
 using (var scope = app.Services.CreateScope())
 {
     await RoleSeeder.SeedAsync(scope.ServiceProvider);
+    // Load the recall notices from the spreadsheet on first run
+    await NoticeImporter.ImportAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
 }
 
 app.Run();
