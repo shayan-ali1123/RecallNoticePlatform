@@ -11,6 +11,7 @@ namespace RecallNoticePlatform.Controllers
     [Authorize(Roles = AppRoles.Employee)]
     public class FindingsController : Controller
     {
+        private const int MaxCommentLength = 2000;
         private readonly ApplicationDbContext _context;
         private readonly UserManager<IdentityUser> _userManager;
 
@@ -60,7 +61,7 @@ namespace RecallNoticePlatform.Controllers
             return RedirectToAction(nameof(Details), new { id = finding.Id });
         }
 
-        // Shows one finding with its selected notices
+        // Shows one finding with its notices and their comments
         public async Task<IActionResult> Details(int? id)
         {
             var finding = await GetOwnFindingAsync(id);
@@ -69,6 +70,7 @@ namespace RecallNoticePlatform.Controllers
                 return NotFound();
             }
 
+            ViewBag.Authors = await GetAuthorNamesAsync(finding);
             return View(finding);
         }
 
@@ -99,6 +101,7 @@ namespace RecallNoticePlatform.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
         // Adds a notice to one of the employee's findings
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -135,7 +138,7 @@ namespace RecallNoticePlatform.Controllers
             return RedirectToAction(nameof(Details), new { id = findingId });
         }
 
-        // Removes a notice from one of the employee's findings
+        // Removes a notice (and its comments) from one of the employee's findings
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveNotice(int findingId, int findingNoticeId)
@@ -158,6 +161,44 @@ namespace RecallNoticePlatform.Controllers
 
             return RedirectToAction(nameof(Details), new { id = findingId });
         }
+
+        // Adds a comment to one notice inside one of the employee's findings
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddComment(int findingId, int findingNoticeId, string? text)
+        {
+            var finding = await GetOwnFindingAsync(findingId);
+            if (finding == null)
+            {
+                return NotFound();
+            }
+
+            var item = finding.FindingNotices.FirstOrDefault(fn => fn.Id == findingNoticeId);
+            if (item == null)
+            {
+                return NotFound();
+            }
+
+            text = (text ?? string.Empty).Trim();
+            if (text.Length == 0 || text.Length > MaxCommentLength)
+            {
+                TempData["Error"] = $"A comment must be between 1 and {MaxCommentLength} characters.";
+                return RedirectToAction(nameof(Details), new { id = findingId });
+            }
+
+            _context.Comments.Add(new Comment
+            {
+                FindingNoticeId = findingNoticeId,
+                AuthorId = _userManager.GetUserId(User)!,
+                Text = text,
+                CreatedAt = DateTime.UtcNow
+            });
+            await _context.SaveChangesAsync();
+            TempData["Message"] = "Comment added.";
+
+            return RedirectToAction(nameof(Details), new { id = findingId });
+        }
+
         // Loads a finding only if it belongs to the current employee
         private async Task<Finding?> GetOwnFindingAsync(int? id)
         {
@@ -169,10 +210,24 @@ namespace RecallNoticePlatform.Controllers
             var userId = _userManager.GetUserId(User);
 
             return await _context.Findings
-                .Include(f => f.FindingNotices)
-                    .ThenInclude(fn => fn.Notice)
+                .Include(f => f.FindingNotices).ThenInclude(fn => fn.Notice)
+                .Include(f => f.FindingNotices).ThenInclude(fn => fn.Comments)
                 .Include(f => f.Shares)
                 .FirstOrDefaultAsync(f => f.Id == id && f.OwnerId == userId);
+        }
+
+        // Maps each comment author's id to their email, for display
+        private async Task<Dictionary<string, string>> GetAuthorNamesAsync(Finding finding)
+        {
+            var authorIds = finding.FindingNotices
+                .SelectMany(fn => fn.Comments)
+                .Select(c => c.AuthorId)
+                .Distinct()
+                .ToList();
+
+            return await _userManager.Users
+                .Where(u => authorIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u.Email ?? u.UserName ?? "Unknown");
         }
     }
 }

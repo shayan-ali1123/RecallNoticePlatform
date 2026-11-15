@@ -1,16 +1,80 @@
 ﻿@model RecallNoticePlatform.Models.Finding
 @{
-    ViewData["Title"] = "Delete finding";
+    ViewData["Title"] = Model.Title;
+    var authors = ViewBag.Authors as Dictionary<string, string> ?? new Dictionary<string, string>();
 }
 
-<h1>Delete finding</h1>
+<a asp-action="Index">&larr; Back to my findings</a>
 
-<div class="alert alert-warning">
-    Are you sure you want to delete <strong>@Model.Title</strong>? Its notices and comments will be removed too.
-</div>
+<h1>@Model.Title</h1>
+<p class="text-muted">Created @Model.CreatedAt.ToString("dd MMM yyyy")</p>
 
-<form asp-action="Delete" method="post">
-    <input type="hidden" asp-for="Id" />
-    <button type="submit" class="btn btn-danger">Delete</button>
-    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-</form>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<h2>Notices in this finding</h2>
+
+@if (!Model.FindingNotices.Any())
+{
+    <div class="alert alert-info">
+        No notices yet. <a asp-controller="Notices" asp-action="Index">Search the notices</a> to add some.
+    </div>
+}
+else
+{
+    @foreach (var item in Model.FindingNotices)
+    {
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <a asp-controller="Notices" asp-action="Details" asp-route-id="@item.NoticeId">@item.Notice.RecallNumber</a>
+                    &ndash; @(item.Notice.TradeName ?? item.Notice.ProductCodeName)
+                    <span class="text-muted">(@item.Notice.FirmName, class @item.Notice.RecallClass)</span>
+                </div>
+                <form asp-action="RemoveNotice" method="post">
+                    <input type="hidden" name="findingId" value="@Model.Id" />
+                    <input type="hidden" name="findingNoticeId" value="@item.Id" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                </form>
+            </div>
+            <div class="card-body">
+                <h3 class="h6">Comments</h3>
+
+                @if (!item.Comments.Any())
+                {
+                    <p class="text-muted">No comments yet.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled">
+                        @foreach (var comment in item.Comments.OrderBy(c => c.CreatedAt))
+                        {
+                            var author = authors.ContainsKey(comment.AuthorId) ? authors[comment.AuthorId] : "Unknown";
+                            <li class="mb-2">
+                                <strong>@author</strong>
+                                <span class="text-muted small">@comment.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+                                <br />
+                                @comment.Text
+                            </li>
+                        }
+                    </ul>
+                }
+
+                <form asp-action="AddComment" method="post">
+                    <input type="hidden" name="findingId" value="@Model.Id" />
+                    <input type="hidden" name="findingNoticeId" value="@item.Id" />
+                    <div class="input-group">
+                        <input name="text" class="form-control" maxlength="2000" placeholder="Add a comment" required />
+                        <button type="submit" class="btn btn-primary">Add comment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+}
