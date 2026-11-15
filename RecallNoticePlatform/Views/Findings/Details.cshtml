@@ -1,0 +1,42 @@
+﻿@model RecallNoticePlatform.Models.Finding
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<a asp-action="Index">&larr; Back to my findings</a>
+
+<h1>@Model.Title</h1>
+<p class="text-muted">Created @Model.CreatedAt.ToString("dd MMM yyyy")</p>
+
+<h2>Notices in this finding</h2>
+
+@if (!Model.FindingNotices.Any())
+{
+    <div class="alert alert-info">
+        No notices yet. <a asp-controller="Notices" asp-action="Index">Search the notices</a> to add some.
+    </div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Recall no.</th>
+                <th>Device</th>
+                <th>Firm</th>
+                <th>Class</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.FindingNotices)
+            {
+                <tr>
+                    <td>@item.Notice.RecallNumber</td>
+                    <td>@(item.Notice.TradeName ?? item.Notice.ProductCodeName)</td>
+                    <td>@item.Notice.FirmName</td>
+                    <td>@item.Notice.RecallClass</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

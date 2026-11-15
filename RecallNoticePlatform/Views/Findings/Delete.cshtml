@@ -1,0 +1,16 @@
+﻿@model RecallNoticePlatform.Models.Finding
+@{
+    ViewData["Title"] = "Delete finding";
+}
+
+<h1>Delete finding</h1>
+
+<div class="alert alert-warning">
+    Are you sure you want to delete <strong>@Model.Title</strong>? Its notices and comments will be removed too.
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

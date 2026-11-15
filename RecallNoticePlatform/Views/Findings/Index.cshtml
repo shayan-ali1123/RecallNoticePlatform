@@ -1,0 +1,42 @@
+﻿@model IEnumerable<RecallNoticePlatform.Models.Finding>
+@{
+    ViewData["Title"] = "My findings";
+}
+
+<h1>My findings</h1>
+
+<p><a asp-action="Create" class="btn btn-primary">New finding</a></p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">You have no findings yet. Create one to start collecting notices.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Created</th>
+                <th>Notices</th>
+                <th>Shared with</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var finding in Model)
+            {
+                <tr>
+                    <td>@finding.Title</td>
+                    <td>@finding.CreatedAt.ToString("dd MMM yyyy")</td>
+                    <td>@finding.FindingNotices.Count</td>
+                    <td>@finding.Shares.Count customer(s)</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@finding.Id">Open</a> |
+                        <a asp-action="Delete" asp-route-id="@finding.Id">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
