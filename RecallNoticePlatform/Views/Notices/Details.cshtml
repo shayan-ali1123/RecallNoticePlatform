@@ -1,6 +1,8 @@
-﻿@model RecallNoticePlatform.Models.Notice
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model RecallNoticePlatform.Models.Notice
 @{
     ViewData["Title"] = "Notice details";
+    var findings = ViewBag.Findings as List<SelectListItem> ?? new List<SelectListItem>();
 }
 
 <a asp-action="Index">&larr; Back to search</a>
@@ -35,3 +37,24 @@
     <dt class="col-sm-3">Reason for recall</dt>
     <dd class="col-sm-9">@Model.RecallReason</dd>
 </dl>
+
+<h2>Add to a finding</h2>
+
+@if (!findings.Any())
+{
+    <div class="alert alert-info">
+        You have no findings yet. <a asp-controller="Findings" asp-action="Create">Create one</a> first.
+    </div>
+}
+else
+{
+    <form asp-controller="Findings" asp-action="AddNotice" method="post" class="row g-2">
+        <input type="hidden" name="noticeId" value="@Model.Id" />
+        <div class="col-md-6">
+            <select name="findingId" asp-items="findings" class="form-select"></select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary">Add to finding</button>
+        </div>
+    </form>
+}

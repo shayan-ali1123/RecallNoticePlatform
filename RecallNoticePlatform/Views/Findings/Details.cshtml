@@ -8,6 +8,15 @@
 <h1>@Model.Title</h1>
 <p class="text-muted">Created @Model.CreatedAt.ToString("dd MMM yyyy")</p>
 
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
 <h2>Notices in this finding</h2>
 
 @if (!Model.FindingNotices.Any())
@@ -25,16 +34,26 @@ else
                 <th>Device</th>
                 <th>Firm</th>
                 <th>Class</th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
             @foreach (var item in Model.FindingNotices)
             {
                 <tr>
-                    <td>@item.Notice.RecallNumber</td>
+                    <td>
+                        <a asp-controller="Notices" asp-action="Details" asp-route-id="@item.NoticeId">@item.Notice.RecallNumber</a>
+                    </td>
                     <td>@(item.Notice.TradeName ?? item.Notice.ProductCodeName)</td>
                     <td>@item.Notice.FirmName</td>
                     <td>@item.Notice.RecallClass</td>
+                    <td>
+                        <form asp-action="RemoveNotice" method="post" class="d-inline">
+                            <input type="hidden" name="findingId" value="@Model.Id" />
+                            <input type="hidden" name="findingNoticeId" value="@item.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                        </form>
+                    </td>
                 </tr>
             }
         </tbody>

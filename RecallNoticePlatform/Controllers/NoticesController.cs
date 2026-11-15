@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -13,10 +14,12 @@ namespace RecallNoticePlatform.Controllers
     {
         private const int PageSize = 20;
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<IdentityUser> _userManager;
 
-        public NoticesController(ApplicationDbContext context)
+        public NoticesController(ApplicationDbContext context, UserManager<IdentityUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         // Search page: keyword, filters and paged results
@@ -88,7 +91,7 @@ namespace RecallNoticePlatform.Controllers
             return View(search);
         }
 
-        // Full details of one notice
+        // Full details of one notice, with a drop-down to add it to a finding
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -104,6 +107,15 @@ namespace RecallNoticePlatform.Controllers
             {
                 return NotFound();
             }
+
+            // The current employee's own findings, for the "add to finding" list
+            var userId = _userManager.GetUserId(User);
+            ViewBag.Findings = await _context.Findings
+                .AsNoTracking()
+                .Where(f => f.OwnerId == userId)
+                .OrderBy(f => f.Title)
+                .Select(f => new SelectListItem(f.Title, f.Id.ToString()))
+                .ToListAsync();
 
             return View(notice);
         }

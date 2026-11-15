@@ -99,7 +99,65 @@ namespace RecallNoticePlatform.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+        // Adds a notice to one of the employee's findings
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddNotice(int findingId, int noticeId)
+        {
+            var finding = await GetOwnFindingAsync(findingId);
+            if (finding == null)
+            {
+                return NotFound();
+            }
 
+            if (!await _context.Notices.AnyAsync(n => n.Id == noticeId))
+            {
+                return NotFound();
+            }
+
+            if (finding.FindingNotices.Any(fn => fn.NoticeId == noticeId))
+            {
+                TempData["Error"] = "That notice is already in this finding.";
+                return RedirectToAction(nameof(Details), new { id = findingId });
+            }
+
+            try
+            {
+                _context.FindingNotices.Add(new FindingNotice { FindingId = findingId, NoticeId = noticeId });
+                await _context.SaveChangesAsync();
+                TempData["Message"] = "Notice added to the finding.";
+            }
+            catch (DbUpdateException)
+            {
+                TempData["Error"] = "The notice could not be added. Please try again.";
+            }
+
+            return RedirectToAction(nameof(Details), new { id = findingId });
+        }
+
+        // Removes a notice from one of the employee's findings
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveNotice(int findingId, int findingNoticeId)
+        {
+            var finding = await GetOwnFindingAsync(findingId);
+            if (finding == null)
+            {
+                return NotFound();
+            }
+
+            var item = finding.FindingNotices.FirstOrDefault(fn => fn.Id == findingNoticeId);
+            if (item == null)
+            {
+                return NotFound();
+            }
+
+            _context.FindingNotices.Remove(item);
+            await _context.SaveChangesAsync();
+            TempData["Message"] = "Notice removed from the finding.";
+
+            return RedirectToAction(nameof(Details), new { id = findingId });
+        }
         // Loads a finding only if it belongs to the current employee
         private async Task<Finding?> GetOwnFindingAsync(int? id)
         {
