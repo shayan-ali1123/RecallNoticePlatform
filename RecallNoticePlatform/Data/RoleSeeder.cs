@@ -21,6 +21,7 @@ namespace RecallNoticePlatform.Data
 
             await EnsureUserInRoleAsync(userManager, "employee@test.com", "Test123!", AppRoles.Employee);
             await EnsureUserInRoleAsync(userManager, "customer@test.com", "Test123!", AppRoles.Customer);
+            await EnsureUserInRoleAsync(userManager, "customer2@test.com", "Test123!", AppRoles.Customer);
         }
 
         // Creates the user if missing, then makes sure the user has the given role

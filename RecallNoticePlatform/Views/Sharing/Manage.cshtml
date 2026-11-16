@@ -1,0 +1,71 @@
+﻿@model RecallNoticePlatform.Models.ShareManageViewModel
+@{
+    ViewData["Title"] = "Share finding";
+}
+
+<a asp-controller="Findings" asp-action="Details" asp-route-id="@Model.Finding.Id">&larr; Back to the finding</a>
+
+<h1>Share: @Model.Finding.Title</h1>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<h2>Shared with</h2>
+
+@if (!Model.SharedWith.Any())
+{
+    <p class="text-muted">This finding is not shared with anyone yet.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Shared on</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var shared in Model.SharedWith)
+            {
+                <tr>
+                    <td>@shared.Email</td>
+                    <td>@shared.SharedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</td>
+                    <td>
+                        <form asp-action="StopSharing" method="post" class="d-inline">
+                            <input type="hidden" name="findingId" value="@Model.Finding.Id" />
+                            <input type="hidden" name="shareId" value="@shared.ShareId" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Stop sharing</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2>Share with a customer</h2>
+
+@if (!Model.AvailableCustomers.Any())
+{
+    <div class="alert alert-info">There are no more customers to share this finding with.</div>
+}
+else
+{
+    <form asp-action="ShareWith" method="post" class="row g-2">
+        <input type="hidden" name="findingId" value="@Model.Finding.Id" />
+        <div class="col-md-6">
+            <select name="customerId" asp-items="Model.AvailableCustomers" class="form-select"></select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary">Share</button>
+        </div>
+    </form>
+}
