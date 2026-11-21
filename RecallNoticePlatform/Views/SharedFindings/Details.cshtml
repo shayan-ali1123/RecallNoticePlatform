@@ -1,0 +1,89 @@
+﻿@model RecallNoticePlatform.Models.Finding
+@{
+    ViewData["Title"] = Model.Title;
+    var authors = ViewBag.Authors as Dictionary<string, string> ?? new Dictionary<string, string>();
+}
+
+<a asp-action="Index">&larr; Back to shared findings</a>
+
+<h1>@Model.Title</h1>
+<p class="text-muted">Created @Model.CreatedAt.ToString("dd MMM yyyy")</p>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<h2>Notices</h2>
+
+@if (!Model.FindingNotices.Any())
+{
+    <div class="alert alert-info">This finding has no notices yet.</div>
+}
+else
+{
+    @foreach (var item in Model.FindingNotices)
+    {
+        <div class="card mb-3">
+            <div class="card-header">
+                <strong>@item.Notice.RecallNumber</strong> &ndash; @(item.Notice.TradeName ?? item.Notice.ProductCodeName)
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Firm</dt>
+                    <dd class="col-sm-9">@item.Notice.FirmName</dd>
+
+                    <dt class="col-sm-3">Recall class</dt>
+                    <dd class="col-sm-9">@item.Notice.RecallClass</dd>
+
+                    <dt class="col-sm-3">Classified</dt>
+                    <dd class="col-sm-9">@item.Notice.ClassificationDate?.ToString("dd MMM yyyy")</dd>
+
+                    <dt class="col-sm-3">Status</dt>
+                    <dd class="col-sm-9">@(item.Notice.TerminationDate == null ? "Open" : "Closed")</dd>
+
+                    <dt class="col-sm-3">Description</dt>
+                    <dd class="col-sm-9">@item.Notice.ProductDescription</dd>
+
+                    <dt class="col-sm-3">Reason for recall</dt>
+                    <dd class="col-sm-9">@item.Notice.RecallReason</dd>
+                </dl>
+
+                <h3 class="h6">Comments</h3>
+
+                @if (!item.Comments.Any())
+                {
+                    <p class="text-muted">No comments yet.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled">
+                        @foreach (var comment in item.Comments.OrderBy(c => c.CreatedAt))
+                        {
+                            var author = authors.ContainsKey(comment.AuthorId) ? authors[comment.AuthorId] : "Unknown";
+                            <li class="mb-2">
+                                <strong>@author</strong>
+                                <span class="text-muted small">@comment.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+                                <br />
+                                @comment.Text
+                            </li>
+                        }
+                    </ul>
+                }
+
+                <form asp-action="AddComment" method="post">
+                    <input type="hidden" name="findingId" value="@Model.Id" />
+                    <input type="hidden" name="findingNoticeId" value="@item.Id" />
+                    <div class="input-group">
+                        <input name="text" class="form-control" maxlength="2000" placeholder="Add your comment" required />
+                        <button type="submit" class="btn btn-primary">Add comment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+}

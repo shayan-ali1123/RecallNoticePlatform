@@ -1,0 +1,35 @@
+﻿@model IEnumerable<RecallNoticePlatform.Models.Finding>
+@{
+    ViewData["Title"] = "Shared with me";
+}
+
+<h1>Findings shared with me</h1>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Nothing has been shared with you yet.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Created</th>
+                <th>Notices</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var finding in Model)
+            {
+                <tr>
+                    <td>@finding.Title</td>
+                    <td>@finding.CreatedAt.ToString("dd MMM yyyy")</td>
+                    <td>@finding.FindingNotices.Count</td>
+                    <td><a asp-action="Details" asp-route-id="@finding.Id">Open</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
